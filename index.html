@@ -1,0 +1,195 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Borracharia445 PRO MAX</title><style>
+body{
+  font-family:Arial;
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  margin:0;
+  color:#222;
+}
+
+header{background:#0f172a;color:#fff;padding:15px;text-align:center}
+.container{padding:15px}
+
+.card{
+  background:#f9fafb;
+  border-radius:14px;
+  padding:15px;
+  margin-bottom:15px;
+  box-shadow:0 6px 18px rgba(0,0,0,.25)
+}
+
+label{font-weight:bold;margin-top:10px;display:block;color:#0f172a}
+
+select,input{
+  width:100%;padding:10px;margin-top:5px;border-radius:10px;
+  border:1px solid #cbd5e1;background:#fff;color:#0f172a
+}
+
+button{
+  width:100%;padding:12px;margin-top:10px;border-radius:10px;
+  background:#2563eb;color:#fff;font-weight:bold;border:none
+}
+
+.entrada{color:#2563eb;font-weight:bold}
+.saida{color:#ff0000;font-weight:bold}
+.comissao{color:#16a34a;font-weight:bold}
+.servico{color:#111827}
+
+.alerta{background:#dc2626;color:#fff;padding:6px;border-radius:6px;margin-top:5px;font-size:12px}
+.vencimento{color:#dc2626;font-weight:bold}
+
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid #ddd}
+th{background:#0f172a;color:#fff}
+</style></head><body><header>
+<h1>🚗 Borracharia445 PRO MAX</h1>
+<p>Gestão Completa</p>
+</header><div class="container"><div class="card">
+<h2>📌 Registrar Movimento</h2><label>Dia da Semana</label> <select id="dia">
+
+<option>Segunda</option><option>Terça</option><option>Quarta</option><option>Quinta</option><option>Sexta</option><option>Sábado</option><option>Domingo</option>
+</select><label>Tipo</label> <select id="tipo">
+
+<option value="entrada">Entrada</option>
+<option value="saida">Saída</option>
+<option value="comissao">Comissão</option>
+<option value="falta">Faltas</option>
+</select><label>Categoria</label> <select id="categoria">
+
+<option>Conser/ Pneus</option>
+<option>Conser/ Pneu Raiado</option>
+<option>Conser/ Câmara</option>
+<option>Rodízio/ Pneus</option>
+<option>Venda / Pneus</option>
+<option>Venda / Câmaras</option>
+<option>Venda / Bico</option>
+<option>Calibragem</option>
+<option>Recapagem</option>
+</select><label>Descrição</label> <input id="desc">
+
+<label>Valor</label> <input type="number" id="valor">
+
+<h3>💳 FIADO</h3>
+<label>Cliente</label>
+<input id="cliente"><label>Telefone</label> <input id="telefone">
+
+<label>Data Serviço</label> <input type="date" id="dataServico">
+
+<label>Data Pagamento</label> <input type="date" id="dataPagamento">
+
+<button onclick="add()">Salvar</button>
+
+</div><div class="card">
+<h2>🏦 Dívidas</h2>
+<select id="dividaCategoria">
+<option>Aluguel</option>
+<option>Água</option>
+<option>Luz</option>
+<option>Câmeras</option>
+<option>Reposição</option>
+<option>Recapagem</option>
+</select>
+<input id="dividaDesc" placeholder="Descrição">
+<input type="number" id="dividaValor" placeholder="Valor">
+<button onclick="addDivida()">Registrar</button>
+</div><div class="card">
+<h2>💰 Financeiro</h2>
+<p class="entrada">Entradas: R$ <span id="e">0</span></p>
+<p class="saida">Saídas: R$ <span id="s">0</span></p>
+<p><b>Saldo: R$ <span id="saldo">0</span></b></p>
+</div><div class="card">
+<h2>📋 Registros</h2>
+<table>
+<thead><tr>
+<th>Dia</th><th>Desc</th><th>Valor</th><th>Cliente</th><th>Ação</th>
+</tr></thead>
+<tbody id="lista"></tbody>
+</table>
+</div><div class="card">
+<h2>💳 Fiados</h2>
+<table>
+<thead><tr>
+<th>Cliente</th><th>Valor</th><th>Vencimento</th><th>Status</th>
+</tr></thead>
+<tbody id="fiados"></tbody>
+</table>
+</div></div><script>
+let dados=JSON.parse(localStorage.getItem('dados445'))||[];
+
+function salvar(){localStorage.setItem('dados445',JSON.stringify(dados));}
+
+function verificarSenha(){
+ const senha=prompt('Senha:');
+ return senha==='1234';
+}
+
+function atualizar(){
+ let e=0,s=0;
+ lista.innerHTML='';
+ fiados.innerHTML='';
+
+ dados.forEach((d,i)=>{
+
+ if(d.dataPagamento && d.cliente){
+  const hoje=new Date();
+  const venc=new Date(d.dataPagamento);
+  const atrasado=venc<hoje;
+
+  fiados.innerHTML+=`<tr>
+  <td>${d.cliente}</td>
+  <td class='entrada'>R$ ${d.valor}</td>
+  <td class='vencimento'>${d.dataPagamento}</td>
+  <td>${atrasado?'<span class="saida">ATRASADO</span>':'OK'}</td>
+  </tr>`;
+ }
+
+ if(d.tipo==='entrada')e+=d.valor;
+ if(d.tipo==='saida')s+=d.valor;
+
+ lista.innerHTML+=`<tr>
+ <td>${d.dia}</td>
+ <td>${d.desc}</td>
+ <td class='${d.tipo}'>R$ ${d.valor}</td>
+ <td>${d.cliente||'-'}</td>
+ <td>
+ <button onclick='del(${i})'>X</button>
+ </td>
+ </tr>`;
+ });
+
+ eSpan.innerText=e;
+ sSpan.innerText=s;
+ saldo.innerText=e-s;
+}
+
+function add(){
+ if(!verificarSenha())return;
+ dados.push({
+  dia:dia.value,
+  tipo:tipo.value,
+  desc:desc.value,
+  valor:parseFloat(valor.value),
+  cliente:cliente.value,
+  dataPagamento:dataPagamento.value
+ });
+ salvar(); atualizar();
+}
+
+function addDivida(){
+ if(!verificarSenha())return;
+ dados.push({tipo:'saida',desc:dividaDesc.value,valor:parseFloat(dividaValor.value)});
+ salvar(); atualizar();
+}
+
+function del(i){
+ if(!verificarSenha())return;
+ dados.splice(i,1);
+ salvar(); atualizar();
+}
+
+atualizar();
+</script></body>
+</html>
